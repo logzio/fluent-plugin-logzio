@@ -1,5 +1,6 @@
 require 'time'
 require 'fluent/plugin/output'
+require 'json'
 require 'zlib'
 require 'stringio'
 require 'prometheus/client'
@@ -106,7 +107,7 @@ module Fluent::Plugin
         record[@output_tags_fieldname] ||= tag.to_s if @output_include_tags
 
         begin
-          json_record = Yajl.dump(record)
+          json_record = JSON.generate(record)
           record_size = json_record.size + (1 if !records.empty?).to_i # Accounting for trailing "\n"
         rescue
           log.error "Adding record #{record} to buffer failed. Exception: #{$!}"
@@ -138,13 +139,13 @@ module Fluent::Plugin
 
     def send_bulk(bulk_records, bulk_size)
       response = do_post(bulk_records, bulk_size)
-      
+
       @metrics[:status_codes].increment(labels: merge_labels({'status_code': response.code.to_s}))
 
       if not response.code.start_with?('2')
         if response.code == '400'
           log.warn "Received #{response.code} from Logzio. Some logs may be malformed or too long. Valid logs were succesfully sent into the system. Will try to proccess and send oversized logs. Response body: #{response.body}"
-          process_code_400(bulk_records, Yajl.load(response.body))
+          process_code_400(bulk_records, JSON.parse(response.body))
         elsif response.code == '401'
           log.error "Received #{response.code} from Logzio. Unauthorized, please check your logs shipping token. Will not retry sending. Response body: #{response.body}"
         else
@@ -185,13 +186,13 @@ module Fluent::Plugin
           log.debug "No malformed lines, breaking"
           break
         end
-        new_log = Yajl.load(log_record)
+        new_log = JSON.parse(log_record)
         msg_size = new_log['message'].size
         # Handle oversized log:
         if msg_size >= max_log_field_size_bytes
           new_log['message'] = new_log['message'][0,  max_log_field_size_bytes - 1]
           log.debug "new log: #{new_log}"
-          new_bulk.append(Yajl.dump(new_log))
+          new_bulk.append(JSON.generate(new_log))
           oversized_logs_counter -= 1
         end
       end

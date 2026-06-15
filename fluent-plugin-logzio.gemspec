@@ -22,8 +22,8 @@ Gem::Specification.new do |s|
   s.add_dependency 'net-http-persistent', '~> 4.0'
   s.add_runtime_dependency 'fluentd', ['>= 0.14.0', '< 2']
   s.add_runtime_dependency 'prometheus-client', '>= 2.1.0'
-  s.add_development_dependency 'rake', '~> 12.3'
-  s.add_development_dependency 'bundler', '~> 1.16'
+  s.add_development_dependency 'rake'
+  s.add_development_dependency 'bundler'
   s.add_development_dependency 'rspec', '~> 3.7'
   s.add_development_dependency 'test-unit', '~> 3.2'
 end
