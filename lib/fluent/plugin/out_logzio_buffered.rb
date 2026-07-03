@@ -145,7 +145,7 @@ module Fluent::Plugin
       if not response.code.start_with?('2')
         if response.code == '400'
           log.warn "Received #{response.code} from Logzio. Some logs may be malformed or too long. Valid logs were succesfully sent into the system. Will try to proccess and send oversized logs. Response body: #{response.body}"
-          process_code_400(bulk_records, JSON.parse(response.body))
+          process_code_400(bulk_records, JSON.parse(response.body, allow_duplicate_key: true))
         elsif response.code == '401'
           log.error "Received #{response.code} from Logzio. Unauthorized, please check your logs shipping token. Will not retry sending. Response body: #{response.body}"
         else
@@ -186,7 +186,7 @@ module Fluent::Plugin
           log.debug "No malformed lines, breaking"
           break
         end
-        new_log = JSON.parse(log_record)
+        new_log = JSON.parse(log_record, allow_duplicate_key: true)
         msg_size = new_log['message'].size
         # Handle oversized log:
         if msg_size >= max_log_field_size_bytes
