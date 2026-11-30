@@ -2,6 +2,7 @@ require 'time'
 require 'fluent/plugin/output'
 require 'zlib'
 require 'stringio'
+require 'yajl'
 require 'prometheus/client'
 
 module Fluent::Plugin
