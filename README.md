@@ -82,6 +82,8 @@ This is an **example** only. Your needs in production may vary!
 
 
 ## Release Notes
+- **0.2.3**:
+  - Bug fix - add require and dependency for `yajl-ruby`. Fluentd `1.20` no longer loads it.
 - **0.2.2**:
   - Bug fix - add require for prometheus client.
 - **0.2.1**:
